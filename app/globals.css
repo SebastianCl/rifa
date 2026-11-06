@@ -79,7 +79,6 @@
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 20px;
-  --page-gutter: max(20px, calc((100vw - 1100px) / 2));
 }
 
 @media (prefers-color-scheme: dark) {
@@ -136,11 +135,10 @@ a { color: inherit; }
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
 
-/* ---------- Hero ---------- */
-.hero { background: radial-gradient(circle at 90% 0, var(--accent-soft) 0, transparent 36%), linear-gradient(135deg, var(--accent-tint), var(--accent-soft)); min-height: 505px; padding: 25px var(--page-gutter); position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
-.hero.compact { min-height: 0; padding-bottom: 60px; }
-.hero.compact .hero-copy { padding-bottom: 20px; }
-.hero:after { content: ''; position: absolute; right: -100px; bottom: -160px; width: 440px; height: 440px; border-radius: 50%; background: var(--surface); opacity: .4; }
+/* ---------- Hero ----------
+   Hoy todas las páginas lo usan como panel dentro de una grilla .split (ver más abajo); aquí va solo lo visual. */
+.hero { background: radial-gradient(circle at 90% 0, var(--accent-soft) 0, transparent 36%), linear-gradient(135deg, var(--accent-tint), var(--accent-soft)); position: relative; overflow: hidden; }
+.hero:after { content: ''; position: absolute; right: -140px; bottom: -200px; width: 440px; height: 440px; border-radius: 50%; background: var(--surface); opacity: .4; }
 nav { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1; gap: 12px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: var(--fs-base); text-decoration: none; }
 .brand-mark { display: grid; place-items: center; color: var(--on-btn); background: var(--accent); height: 40px; width: 40px; border-radius: 12px 12px 12px 3px; font-size: 20px; flex-shrink: 0; }
@@ -148,25 +146,81 @@ nav { display: flex; justify-content: space-between; align-items: center; positi
 .status { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 30px; padding: 8px 14px; font-size: var(--fs-xs); font-weight: 700; color: var(--ink); white-space: nowrap; }
 .status i { display: inline-block; background: var(--success); width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
 .status.closed i { background: var(--muted); }
-.hero-copy { position: relative; z-index: 1; padding: 64px 0 150px; max-width: 680px; }
+.hero-copy { position: relative; z-index: 1; max-width: 680px; }
 .eyebrow { color: var(--accent-text); text-transform: uppercase; letter-spacing: 1.5px; font-size: var(--fs-xs); font-weight: 700; margin: 0 0 10px; }
 .hero h1 { font-family: var(--font-display), Georgia, serif; font-weight: 700; font-size: var(--fs-hero); line-height: 1.05; letter-spacing: -1px; margin: 0; color: var(--ink); overflow-wrap: anywhere; }
 .hero h1 span { color: var(--accent-text); }
 .intro { max-width: 560px; font-size: 18px; line-height: 1.6; color: var(--muted); margin: 20px 0 0; }
-.spark { position: absolute; color: var(--accent); font-size: 52px; z-index: 0; opacity: .6; }
-.spark-a { top: 105px; right: 22%; }
-.spark-b { top: 210px; right: 9%; font-size: 80px; transform: rotate(15deg); }
-.cause-card { position: absolute; z-index: 2; right: var(--page-gutter); bottom: 38px; display: flex; align-items: center; gap: 27px; background: var(--panel); color: var(--on-panel); border-radius: var(--radius-lg); padding: 22px 29px; box-shadow: var(--shadow-lg); }
+/* Tarjeta del premio (rifa pública): apilada, con la estrella en la esquina */
+.cause-card { position: relative; display: flex; flex-direction: column; gap: 16px; background: var(--panel); color: var(--on-panel); border-radius: var(--radius-lg); padding: 22px 24px; box-shadow: var(--shadow-lg); }
+.cause-card > div:first-child { padding-right: 40px; } /* deja sitio a la estrella */
 .label { font-size: var(--fs-xs); letter-spacing: 1px; text-transform: uppercase; color: var(--panel-accent); margin: 0 0 4px; font-weight: 700; }
-.cause-card strong { font-family: var(--font-display), Georgia, serif; font-size: 29px; line-height: 1.2; color: var(--gold); display: block; max-width: 320px; }
+.cause-card strong { font-family: var(--font-display), Georgia, serif; font-size: 29px; line-height: 1.2; color: var(--gold); display: block; }
 .cause-card .small-price { font-size: 24px; color: var(--on-panel); }
 .muted { font-size: var(--fs-xs); color: var(--on-panel-muted); margin: 4px 0 0; }
-.card-divider { height: 56px; width: 1px; background: var(--panel-input-border); }
-.card-icon { color: var(--gold); font-size: 26px; align-self: flex-start; }
+.card-divider { height: 1px; width: 100%; background: var(--panel-input-border); }
+.card-icon { position: absolute; top: 18px; right: 22px; color: var(--gold); font-size: 26px; }
+
+/* ---------- Páginas en dos columnas (.split) ----------
+   Home, rifa pública, panel y apoyo comparten la misma distribución: columna izquierda angosta con el hero
+   como panel, columna derecha con el contenido principal. El DOM siempre va en el orden visual de móvil;
+   en escritorio cada página solo fija la posición de sus piezas en la grilla. */
+.split { display: grid; grid-template-columns: minmax(300px, 5fr) minmax(0, 8fr); gap: 24px; align-items: start; max-width: 1280px; margin: auto; padding: 24px 24px 64px; }
+.split .hero { border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 24px 28px 32px; box-shadow: var(--shadow-md); }
+.split .hero.compact .hero-copy { padding: 36px 0 4px; }
+.split .hero nav { flex-wrap: wrap; }
+/* Títulos escritos por el usuario (rifa y panel): más contenidos que el lema de la home */
+.raffle-grid .hero h1, .admin-grid .hero h1 { font-size: var(--fs-2xl); letter-spacing: -.5px; }
+.split > .content { max-width: none; margin: 0; padding: 0; }
+
+/* Home: hero y apoyo a la izquierda, formulario a la derecha */
+.home-grid { grid-template-rows: auto 1fr; }
+.home-grid > .hero { grid-column: 1; grid-row: 1; }
+.home-main { grid-column: 2; grid-row: 1 / span 2; }
+.home-grid > .link-box.support { grid-column: 1; grid-row: 2; margin-top: 0; }
+
+/* Rifa pública: hero, premio y reserva fija a la izquierda, tablero a la derecha */
+.raffle-grid { grid-template-rows: auto auto 1fr; }
+.raffle-grid > .hero { grid-column: 1; grid-row: 1; }
+.raffle-grid > .cause-card { grid-column: 1; grid-row: 2; }
+.raffle-grid > .content { grid-column: 2; grid-row: 1 / span 3; }
+.raffle-grid > .reserve-wrap { grid-column: 1; grid-row: 3; position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; display: block; margin-top: 0; padding: 26px 24px; }
+.raffle-grid > .reserve-wrap form { display: grid; grid-template-columns: 1fr; margin-top: 20px; }
+.raffle-grid > .reserve-wrap .reserve-button { width: 100%; }
+.raffle-grid > .reserve-wrap .reserve-status, .raffle-grid > .reserve-wrap .closed-note { margin-top: 16px; }
+/* El formulario ya está a la vista en escritorio; la barra solo hace falta al apilar */
+.raffle-grid .pick-bar { display: none; }
+/* Atajo por teclado al formulario: en escritorio queda a la izquierda, tras los 100 números en el DOM */
+.skip-link { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.skip-link:focus { position: static; width: auto; height: auto; clip: auto; display: inline-block; margin-bottom: 12px; padding: 8px 14px; border-radius: var(--radius-sm); background: var(--surface); color: var(--accent-text); font-weight: 700; font-size: var(--fs-sm); }
+
+/* Panel admin: hero con acciones y estadísticas a la izquierda, tabla y tarjetas a la derecha */
+/* Fija solo en dos columnas y si cabe completa: si no, la parte baja quedaría inalcanzable */
+@media (min-width: 1001px) and (min-height: 900px) { .admin-side { position: sticky; top: 16px; } }
+.admin-notice:empty { display: none; }
+.admin-side .success, .admin-side .error { margin: 16px 0 0; font-size: var(--fs-base); font-weight: 700; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; position: relative; z-index: 1; }
+.admin-grid .stats { grid-template-columns: repeat(2, 1fr); margin: 24px 0 0; }
+.admin-grid .stats .stat:first-child { grid-column: 1 / -1; }
+.admin-grid .stat strong { font-size: var(--fs-xl); overflow-wrap: anywhere; }
+.admin-grid > .content > h2 { font-size: var(--fs-xl); margin-bottom: 16px; }
+/* En la columna derecha la tabla es más angosta: los botones de cada fila pueden ir en dos líneas */
+.admin-grid td.actions { white-space: normal; min-width: 160px; }
+.admin-grid td.actions .btn { margin: 3px 0 3px 6px; }
+.admin-grid td.actions .btn + .btn { margin-left: 6px; }
+
+/* Una sola columna en el orden del DOM. Corta a 1000px para que los 10 números por fila de la rifa
+   no bajen del tamaño táctil y la tabla del panel no necesite scroll horizontal. */
+@media (max-width: 1000px) {
+  .split { grid-template-columns: 1fr; grid-template-rows: none; padding: 16px 16px 48px; gap: 20px; }
+  .split > .hero.compact, .split > .home-main, .split > .link-box.support, .split > .cause-card, .split > .content, .split > .reserve-wrap { grid-column: auto; grid-row: auto; }
+  .split .hero.compact { padding: 20px 20px 24px; }
+  .raffle-grid > .reserve-wrap { position: relative; top: auto; max-height: none; overflow-y: hidden; padding: 24px 18px; }
+  .raffle-grid .pick-bar { display: flex; }
+}
 
 /* ---------- Content ---------- */
 .content { max-width: 1100px; margin: auto; padding: 64px 24px 90px; }
-.content.narrow { max-width: 760px; }
 .section-heading { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; gap: 16px; }
 .content h2 { font-family: var(--font-display), Georgia, serif; font-size: var(--fs-2xl); line-height: 1.15; margin: 0; letter-spacing: -.5px; }
 .content h3 { font-family: var(--font-display), Georgia, serif; font-size: var(--fs-xl); line-height: 1.2; margin: 0 0 14px; }
@@ -268,11 +322,12 @@ nav { display: flex; justify-content: space-between; align-items: center; positi
 .link-box .label { color: var(--accent-text); }
 .link-box code { display: block; font-size: var(--fs-sm); word-break: break-all; margin: 6px 0 12px; color: var(--ink); background: var(--surface); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); }
 .link-box .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.link-box.support p:not(.label) { margin: 6px 0 0; color: var(--muted); line-height: 1.5; }
+/* Fondo blanco fijo: el QR debe leerse también en modo oscuro. */
+.support-qr { display: block; width: 220px; max-width: 100%; height: auto; margin: 16px auto 4px; padding: 12px; background: #ffffff; border-radius: var(--radius-md); border: 1px solid var(--line); }
 .warning { background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning-text); border-radius: var(--radius-md); padding: 14px 16px; font-size: var(--fs-base); line-height: 1.5; margin-top: 18px; }
 
 /* ---------- Admin ---------- */
-.admin-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
-.admin-top .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 28px; }
 .stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 16px 18px; }
 .stat strong { display: block; font-family: var(--font-display), Georgia, serif; font-size: 28px; color: var(--ink); line-height: 1.1; }
@@ -308,19 +363,15 @@ footer a { color: var(--on-panel); }
 }
 
 @media (max-width: 760px) {
-  .hero { min-height: 0; padding: 20px 16px 24px; }
-  .hero.compact { padding-bottom: 40px; }
-  .hero-copy { padding: 44px 0 24px; }
   .hero h1 { letter-spacing: -.5px; }
   .intro { font-size: var(--fs-base); }
-  .spark { display: none; }
   .brand { font-size: var(--fs-sm); }
   .status { padding: 6px 12px; }
-  .cause-card { position: relative; left: auto; right: auto; bottom: auto; margin-top: 8px; gap: 15px; padding: 18px; justify-content: space-between; }
+  .cause-card { gap: 14px; padding: 18px; }
+  .cause-card > div:first-child { padding-right: 0; } /* la estrella se oculta en móvil */
   .stat strong { font-size: 22px; overflow-wrap: anywhere; }
   .cause-card strong { font-size: 22px; }
   .cause-card .small-price { font-size: 20px; }
-  .card-divider { height: 48px; }
   .card-icon { display: none; }
   .content { padding: 40px 16px 64px; }
   .content h2 { font-size: 30px; }
@@ -348,5 +399,7 @@ footer a { color: var(--on-panel); }
   .table-wrap td.num { grid-row: 1 / span 3; font-size: 26px; width: auto; }
   .table-wrap td.actions { grid-column: 2; text-align: left; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .table-wrap td.actions .btn + .btn { margin-left: 0; }
+  .admin-grid td.actions { min-width: 0; }
+  .admin-grid td.actions .btn { margin: 0; } /* el gap del flex ya separa los botones */
   .table-wrap td.empty { grid-column: 1 / -1; padding: 30px 10px; }
 }

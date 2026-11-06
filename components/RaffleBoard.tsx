@@ -6,11 +6,11 @@ import { ALL_NUMBERS, TOTAL_NUMBERS } from '@/lib/types';
 import { formatNumber, formatNumberList, whatsappLink } from '@/lib/format';
 import { MAX_NUMBERS_PER_RESERVATION } from '@/lib/validation';
 
-type Props = { raffle: Raffle; initialTickets: PublicTicket[] };
+type Props = { raffle: Raffle; initialTickets: PublicTicket[]; header?: React.ReactNode };
 type Filter = 'all' | 'available' | 'taken';
 type TicketsResponse = { status?: RaffleStatus; tickets?: PublicTicket[]; error?: string };
 
-export default function RaffleBoard({ raffle, initialTickets }: Props) {
+export default function RaffleBoard({ raffle, initialTickets, header }: Props) {
   const [tickets, setTickets] = useState<PublicTicket[]>(initialTickets);
   const [status, setStatus] = useState<RaffleStatus>(raffle.status);
   const [selected, setSelected] = useState<number[]>([]);
@@ -83,11 +83,15 @@ export default function RaffleBoard({ raffle, initialTickets }: Props) {
     ? `Hola ${raffle.organizer_name}, separé ${reservedPlural ? 'los números' : 'el número'} ${formatNumberList(reservedNumbers)} de la rifa "${raffle.title}". ¿Cómo coordinamos el pago?`
     : '';
 
+  // Orden del DOM: hero y premio, tablero, reserva (el orden visual en móvil).
+  // En escritorio la grilla deja hero, premio y reserva a la izquierda y el tablero a la derecha.
   return (
-    <section className="content">
+    <div className="split raffle-grid">
+      {header}
+
+      <section className="content">
       <div className="section-heading">
         <div>
-          <p className="eyebrow">Participa aquí</p>
           <h2>Escoge tus números</h2>
           <p className="subheading">{closed ? 'Esta rifa ya cerró. Gracias a todos los que participaron.' : 'Toca uno o varios números disponibles para separarlos.'}</p>
         </div>
@@ -99,6 +103,8 @@ export default function RaffleBoard({ raffle, initialTickets }: Props) {
         <button type="button" aria-pressed={filter === 'taken'} onClick={() => setFilter('taken')}><i className="dot taken-dot" />Separados <b>{tickets.length}</b></button>
         <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>Ver todos</button>
       </div>
+
+      {!closed && <a className="skip-link" href="#reserve" onClick={e => { e.preventDefault(); goToForm(); }}>Ir al formulario de reserva</a>}
 
       <div className="tickets" role="group" aria-label="Números de la rifa">
         {shownNumbers.length === 0 && <div className="empty">{filter === 'available' ? '¡Todos los números ya fueron separados!' : 'Todavía nadie ha separado un número.'}</div>}
@@ -126,6 +132,7 @@ export default function RaffleBoard({ raffle, initialTickets }: Props) {
           <button type="button" className="btn" onClick={goToForm}>Continuar →</button>
         </div>
       )}
+      </section>
 
       <div id="reserve" className="reserve-wrap">
         <div className="reserve-intro">
@@ -157,6 +164,6 @@ export default function RaffleBoard({ raffle, initialTickets }: Props) {
           )}
         </div>
       </div>
-    </section>
+    </div>
   );
 }

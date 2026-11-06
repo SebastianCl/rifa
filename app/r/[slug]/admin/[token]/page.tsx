@@ -22,15 +22,17 @@ export default async function AdminPage(props: Props) {
   if (!raffle) notFound();
   const tickets = await getAdminTickets(raffle.id);
 
+  // El hero lleva título, estado y acciones que cambian con el panel, por eso lo arma AdminPanel.
+  const nav = (
+    <nav>
+      <Link href="/" className="brand"><span className="brand-mark" aria-hidden="true">🎟</span><span>Rifa · <b>Panel del organizador</b></span></Link>
+      <span className="status"><i /> Enlace privado</span>
+    </nav>
+  );
+
   return (
     <main>
-      <section className="hero compact">
-        <nav>
-          <Link href="/" className="brand"><span className="brand-mark" aria-hidden="true">🎟</span><span>Rifa · <b>Panel del organizador</b></span></Link>
-          <span className="status"><i /> Enlace privado</span>
-        </nav>
-      </section>
-      <AdminPanel raffle={raffle} initialTickets={tickets} token={p.token} />
+      <AdminPanel raffle={raffle} initialTickets={tickets} token={p.token} nav={nav} />
       <footer>
         <span aria-hidden="true">★</span> No compartas este enlace: quien lo tenga puede administrar la rifa <span aria-hidden="true">★</span>
       </footer>

@@ -32,10 +32,11 @@ export default async function RafflePage(props: Props) {
   const drawDate = formatDate(raffle.draw_date);
   const closed = raffle.status !== 'active';
 
-  return (
-    <main>
-      <section className="hero">
-        <div className="spark spark-a" aria-hidden="true">✦</div><div className="spark spark-b" aria-hidden="true">★</div>
+  // Hero y tarjeta del premio van dentro de la grilla que arma RaffleBoard:
+  // columna izquierda (hero, premio, reserva fija) y tablero a la derecha.
+  const header = (
+    <>
+      <section className="hero compact">
         <nav>
           <Link href="/" className="brand"><span className="brand-mark" aria-hidden="true">🎟</span><span>Rifa de <b>{raffle.organizer_name}</b></span></Link>
           <span className={`status ${closed ? 'closed' : ''}`}><i /> {closed ? 'Rifa cerrada' : 'Rifa activa'}</span>
@@ -45,15 +46,19 @@ export default async function RafflePage(props: Props) {
           <h1>{raffle.title}</h1>
           <p className="intro">{raffle.description || 'Elige tu número de la suerte y acompáñanos en esta rifa. ¡Gracias por participar!'}</p>
         </div>
-        <div className="cause-card">
-          <div><p className="label">Premio</p><strong>{raffle.prize}</strong></div>
-          <div className="card-divider" />
-          <div><p className="label">Cada número</p><strong className="small-price">{money(raffle.ticket_price, raffle.currency)}</strong><p className="muted">{TOTAL_NUMBERS} números · del 00 al 99</p></div>
-          <div className="card-icon" aria-hidden="true">★</div>
-        </div>
       </section>
+      <div className="cause-card">
+        <div><p className="label">Premio</p><strong>{raffle.prize}</strong></div>
+        <div className="card-divider" />
+        <div><p className="label">Cada número</p><strong className="small-price">{money(raffle.ticket_price, raffle.currency)}</strong><p className="muted">{TOTAL_NUMBERS} números · del 00 al 99</p></div>
+        <div className="card-icon" aria-hidden="true">★</div>
+      </div>
+    </>
+  );
 
-      <RaffleBoard raffle={raffle} initialTickets={tickets} />
+  return (
+    <main>
+      <RaffleBoard raffle={raffle} initialTickets={tickets} header={header} />
 
       <footer>
         <span aria-hidden="true">★</span> Gracias por participar <span aria-hidden="true">★</span>

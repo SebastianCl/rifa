@@ -5,15 +5,16 @@ import Link from 'next/link';
 import type { Raffle, Ticket, TicketStatus } from '@/lib/types';
 import { ALL_NUMBERS, TOTAL_NUMBERS } from '@/lib/types';
 import { formatDate, formatNumber, formatShortDate, money, whatsappLink } from '@/lib/format';
+import SupportCard from '@/components/SupportCard';
 
-type Props = { raffle: Raffle; initialTickets: Ticket[]; token: string };
+type Props = { raffle: Raffle; initialTickets: Ticket[]; token: string; nav?: React.ReactNode };
 
 const toEditForm = (r: Raffle) => ({
   title: r.title, prize: r.prize, ticket_price: String(r.ticket_price), organizer_name: r.organizer_name,
   organizer_phone: r.organizer_phone ?? '', draw_date: r.draw_date ?? '', draw_description: r.draw_description ?? '', description: r.description ?? ''
 });
 
-export default function AdminPanel({ raffle: initialRaffle, initialTickets, token }: Props) {
+export default function AdminPanel({ raffle: initialRaffle, initialTickets, token, nav }: Props) {
   const [raffle, setRaffle] = useState(initialRaffle);
   const [tickets, setTickets] = useState(initialTickets);
   const [busy, setBusy] = useState<string | null>(null);
@@ -95,37 +96,46 @@ export default function AdminPanel({ raffle: initialRaffle, initialTickets, toke
   const errorFor = (...keys: string[]) => error && keys.includes(error.key) ? <p className="error" role="alert">✕ {error.text}</p> : null;
   const generalError = error && !['manual', 'edit'].includes(error.key) ? <p className="error" role="alert">✕ {error.text}</p> : null;
 
+  // Orden del DOM (y visual en móvil): hero con acciones, estadísticas, tabla, tarjetas.
+  // En escritorio la grilla fija hero y estadísticas a la izquierda y deja la tabla y las tarjetas a la derecha.
   return (
-    <section className="content">
-      <div className="admin-top">
-        <div>
-          <p className="eyebrow">Panel del organizador</p>
-          <h2>{raffle.title}</h2>
-          <p className="subheading">
-            <span className={`badge ${closed ? 'closed' : 'reserved'}`}>{closed ? 'Cerrada' : 'Activa'}</span>
-            {' '}· {money(raffle.ticket_price, raffle.currency)} por número{raffle.draw_date ? ` · se juega el ${formatDate(raffle.draw_date)}` : ''}
-          </p>
+    <div className="split admin-grid">
+      <div className="admin-side">
+        <section className="hero compact">
+          {nav}
+          <div className="hero-copy">
+            <p className="eyebrow">Organiza {raffle.organizer_name}</p>
+            <h1>{raffle.title}</h1>
+            <p className="subheading">
+              <span className={`badge ${closed ? 'closed' : 'reserved'}`}>{closed ? 'Cerrada' : 'Activa'}</span>
+              {' '}· {money(raffle.ticket_price, raffle.currency)} por número{raffle.draw_date ? ` · se juega el ${formatDate(raffle.draw_date)}` : ''}
+            </p>
+          </div>
+          <div className="admin-actions">
+            <button type="button" className="btn secondary small" onClick={copyPublic}>{copied ? '✓ Copiado' : 'Copiar enlace público'}</button>
+            <a className="btn whatsapp small" href={whatsappLink(null, shareText)} target="_blank" rel="noopener noreferrer">Compartir</a>
+            <Link className="btn secondary small" href={`/r/${raffle.slug}`} target="_blank" rel="noopener noreferrer">Ver página</Link>
+            <button type="button" className={`btn small ${closed ? '' : 'danger'}`} onClick={toggleRaffle} disabled={busy === 'status'}>{closed ? 'Reabrir rifa' : 'Cerrar rifa'}</button>
+          </div>
+        </section>
+
+        {/* Región viva siempre montada: así los lectores de pantalla anuncian cada aviso. Va en la columna fija para que se vea desde cualquier fila de la tabla. */}
+        <div className="admin-notice" role="status" aria-live="polite">
+          {notice && <p className="success">✓ {notice}</p>}
         </div>
-        <div className="row">
-          <button type="button" className="btn secondary small" onClick={copyPublic}>{copied ? '✓ Copiado' : 'Copiar enlace público'}</button>
-          <a className="btn whatsapp small" href={whatsappLink(null, shareText)} target="_blank" rel="noopener noreferrer">Compartir</a>
-          <Link className="btn secondary small" href={`/r/${raffle.slug}`} target="_blank" rel="noopener noreferrer">Ver página</Link>
-          <button type="button" className={`btn small ${closed ? '' : 'danger'}`} onClick={toggleRaffle} disabled={busy === 'status'}>{closed ? 'Reabrir rifa' : 'Cerrar rifa'}</button>
+        {generalError}
+
+        <div className="stats">
+          <div className="stat accent"><strong>{available}</strong><span>Disponibles</span></div>
+          <div className="stat"><strong>{reserved.length}</strong><span>Por cobrar</span></div>
+          <div className="stat paid"><strong>{paid.length}</strong><span>Pagados</span></div>
+          <div className="stat paid"><strong>{money(paid.length * raffle.ticket_price, raffle.currency)}</strong><span>Recaudado</span></div>
+          <div className="stat"><strong>{money(reserved.length * raffle.ticket_price, raffle.currency)}</strong><span>Pendiente</span></div>
         </div>
       </div>
 
-      {generalError}
-      {notice && <p className="success" role="status">✓ {notice}</p>}
-
-      <div className="stats">
-        <div className="stat accent"><strong>{available}</strong><span>Disponibles</span></div>
-        <div className="stat"><strong>{reserved.length}</strong><span>Por cobrar</span></div>
-        <div className="stat paid"><strong>{paid.length}</strong><span>Pagados</span></div>
-        <div className="stat paid"><strong>{money(paid.length * raffle.ticket_price, raffle.currency)}</strong><span>Recaudado</span></div>
-        <div className="stat"><strong>{money(reserved.length * raffle.ticket_price, raffle.currency)}</strong><span>Pendiente</span></div>
-      </div>
-
-      <h3>Números separados</h3>
+      <section className="content">
+      <h2>Números separados</h2>
       <div className="table-wrap">
         <table>
           <thead>
@@ -198,6 +208,12 @@ export default function AdminPanel({ raffle: initialRaffle, initialTickets, toke
           </div>
         </form>
       </details>
-    </section>
+
+      <details className="card">
+        <summary>Apoya este proyecto</summary>
+        <SupportCard />
+      </details>
+      </section>
+    </div>
   );
 }
