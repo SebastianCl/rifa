@@ -10,12 +10,11 @@ export default function Home() {
       <div className="split home-grid">
         <section className="hero compact">
           <nav>
-            <span className="brand"><span className="brand-mark" aria-hidden="true">🎟</span><span>Rifa</span></span>
             <span className="status"><i /> Gratis y sin registro</span>
           </nav>
           <div className="hero-copy">
-            <p className="eyebrow">Organiza tu rifa en minutos</p>
             <h1>Crea tu <span>rifa</span></h1>
+            <p className="eyebrow">Organiza tu rifa en minutos</p>
             <p className="intro">Llena los datos, comparte el enlace por WhatsApp y deja que cada persona escoja su número. Tú confirmas los pagos desde tu panel.</p>
           </div>
         </section>

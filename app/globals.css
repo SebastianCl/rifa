@@ -150,6 +150,8 @@ nav { display: flex; justify-content: space-between; align-items: center; positi
 .eyebrow { color: var(--accent-text); text-transform: uppercase; letter-spacing: 1.5px; font-size: var(--fs-xs); font-weight: 700; margin: 0 0 10px; }
 .hero h1 { font-family: var(--font-display), Georgia, serif; font-weight: 700; font-size: var(--fs-hero); line-height: 1.05; letter-spacing: -1px; margin: 0; color: var(--ink); overflow-wrap: anywhere; }
 .hero h1 span { color: var(--accent-text); }
+/* Cuando la etiqueta va debajo del título, se separa para no quedar pegada a los descendentes */
+.hero h1 + .eyebrow { margin-top: 18px; }
 .intro { max-width: 560px; font-size: 18px; line-height: 1.6; color: var(--muted); margin: 20px 0 0; }
 /* Tarjeta del premio (rifa pública): apilada, con la estrella en la esquina */
 .cause-card { position: relative; display: flex; flex-direction: column; gap: 16px; background: var(--panel); color: var(--on-panel); border-radius: var(--radius-lg); padding: 22px 24px; box-shadow: var(--shadow-lg); }

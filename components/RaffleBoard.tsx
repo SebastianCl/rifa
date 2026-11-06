@@ -138,7 +138,6 @@ export default function RaffleBoard({ raffle, initialTickets, header }: Props) {
         <div className="reserve-intro">
           <span className="ticket-icon" aria-hidden="true">🎟</span>
           <div>
-            <p className="eyebrow">{selected.length > 1 ? 'Tus números de la suerte' : 'Tu número de la suerte'}</p>
             <h2>{selected.length === 0 ? 'Selecciona tus números' : `${selected.length > 1 ? 'Números' : 'Número'} ${formatNumberList(selected)}`}</h2>
             <p>{closed ? 'La rifa está cerrada y ya no recibe reservas.' : selected.length === 0 ? 'Toca uno o varios números disponibles del tablero para comenzar.' : `Déjanos tus datos y ${raffle.organizer_name} te contactará para confirmar el pago.`}</p>
           </div>

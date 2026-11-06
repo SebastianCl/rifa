@@ -42,7 +42,6 @@ export default async function RafflePage(props: Props) {
           <span className={`status ${closed ? 'closed' : ''}`}><i /> {closed ? 'Rifa cerrada' : 'Rifa activa'}</span>
         </nav>
         <div className="hero-copy">
-          <p className="eyebrow">Organiza {raffle.organizer_name}</p>
           <h1>{raffle.title}</h1>
           <p className="intro">{raffle.description || 'Elige tu número de la suerte y acompáñanos en esta rifa. ¡Gracias por participar!'}</p>
         </div>
@@ -50,7 +49,7 @@ export default async function RafflePage(props: Props) {
       <div className="cause-card">
         <div><p className="label">Premio</p><strong>{raffle.prize}</strong></div>
         <div className="card-divider" />
-        <div><p className="label">Cada número</p><strong className="small-price">{money(raffle.ticket_price, raffle.currency)}</strong><p className="muted">{TOTAL_NUMBERS} números · del 00 al 99</p></div>
+        <div><p className="label">Precio por número</p><strong className="small-price">{money(raffle.ticket_price, raffle.currency)}</strong></div>
         <div className="card-icon" aria-hidden="true">★</div>
       </div>
     </>

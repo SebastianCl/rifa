@@ -12,6 +12,31 @@ export function formatNumberList(numbers: number[]): string {
 export const money = (amount: number, currency = 'COP') =>
   new Intl.NumberFormat('es-CO', { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount);
 
+/** Deja solo los dígitos y los agrupa de a mil con punto: "10000" → "10.000". */
+export function groupThousands(value: string): string {
+  const digits = value.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+/** El premio puede ser un monto o un texto ("Una moto"): solo se agrupa si es un monto. */
+const PRIZE_AMOUNT = /^\s*\$?[\s\d.]*\d[\s\d.]*$/;
+
+export const formatPrizeInput = (value: string) => (PRIZE_AMOUNT.test(value) ? groupThousands(value) : value);
+
+/** Lo que se guarda del premio: un monto queda como "$ 1.000.000"; un texto, tal cual. */
+export const prizeForSave = (value: string) =>
+  PRIZE_AMOUNT.test(value) ? money(Number(value.replace(/\D/g, ''))) : value.trim();
+
+/**
+ * Agrupa un celular colombiano al escribir: "3001234567" → "300 123 4567".
+ * Los números con + o con más de 10 dígitos (indicativo incluido) se dejan sin agrupar para no recortarlos.
+ */
+export function formatPhoneInput(value: string): string {
+  const digits = value.replace(/\D/g, '');
+  if (value.trimStart().startsWith('+') || digits.length > 10) return value.replace(/[^\d+\s]/g, '');
+  return [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6)].filter(Boolean).join(' ');
+}
+
 /** Formatea una fecha 'YYYY-MM-DD' sin pasar por la zona horaria local. */
 export function formatDate(isoDate: string | null): string | null {
   if (!isoDate) return null;

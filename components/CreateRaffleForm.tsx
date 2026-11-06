@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { whatsappLink } from '@/lib/format';
+import { formatPhoneInput, formatPrizeInput, groupThousands, prizeForSave, whatsappLink } from '@/lib/format';
 
 type Created = { slug: string; adminToken: string };
 
@@ -17,8 +17,9 @@ export default function CreateRaffleForm() {
 
   useEffect(() => { setOrigin(window.location.origin); }, []);
 
-  const update = (field: keyof typeof initialForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setForm(prev => ({ ...prev, [field]: e.target.value }));
+  const update = (field: keyof typeof initialForm, format: (v: string) => string = v => v) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setForm(prev => ({ ...prev, [field]: format(e.target.value) }));
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -26,7 +27,7 @@ export default function CreateRaffleForm() {
     try {
       const response = await fetch('/api/raffles', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, ticket_price: Number(form.ticket_price) })
+        body: JSON.stringify({ ...form, prize: prizeForSave(form.prize), ticket_price: Number(form.ticket_price.replace(/\D/g, '')) })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) { setError(data.error || 'No se pudo crear la rifa. Intenta de nuevo.'); return; }
@@ -88,17 +89,18 @@ export default function CreateRaffleForm() {
           <input value={form.title} onChange={update('title')} placeholder="Ej. Rifa pro viaje de la abuela" required minLength={3} maxLength={80} />
         </label>
         <label className="field">Premio
-          <input value={form.prize} onChange={update('prize')} placeholder="Ej. Un millón de pesos" required minLength={2} maxLength={120} />
+          <input value={form.prize} onChange={update('prize', formatPrizeInput)} placeholder="Ej. 1.000.000 o una moto" required minLength={2} maxLength={120} />
+          <span className="hint">Si es dinero, escribe el monto en pesos.</span>
         </label>
         <label className="field">Precio por número
-          <input type="number" inputMode="numeric" min={1} step={1} value={form.ticket_price} onChange={update('ticket_price')} placeholder="30000" required />
-          <span className="hint">En pesos, sin puntos ni comas.</span>
+          <input inputMode="numeric" value={form.ticket_price} onChange={update('ticket_price', groupThousands)} placeholder="30.000" required pattern="[1-9][0-9.]*" title="Escribe el precio en pesos" />
+          <span className="hint">En pesos.</span>
         </label>
         <label className="field">Tu nombre
           <input value={form.organizer_name} onChange={update('organizer_name')} placeholder="Quién organiza" autoComplete="name" required minLength={2} maxLength={80} />
         </label>
         <label className="field">Tu WhatsApp
-          <input type="tel" value={form.organizer_phone} onChange={update('organizer_phone')} placeholder="300 000 0000" autoComplete="tel" minLength={7} maxLength={20} />
+          <input type="tel" value={form.organizer_phone} onChange={update('organizer_phone', formatPhoneInput)} placeholder="300 000 0000" autoComplete="tel" minLength={7} maxLength={20} />
           <span className="hint">Opcional. Los participantes podrán escribirte al separar su número.</span>
         </label>
         <label className="field">Fecha del sorteo

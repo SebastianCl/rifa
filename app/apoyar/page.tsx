@@ -14,12 +14,11 @@ export default function SupportPage() {
       <div className="split">
         <section className="hero compact">
           <nav>
-            <Link href="/" className="brand"><span className="brand-mark" aria-hidden="true">🎟</span><span>Rifa</span></Link>
             <span className="status"><i /> Gratis y sin registro</span>
           </nav>
           <div className="hero-copy">
-            <p className="eyebrow">Donación voluntaria</p>
             <h1>Apoya el <span>proyecto</span></h1>
+            <p className="eyebrow">Donación voluntaria</p>
             <p className="intro">Esta herramienta existe para ayudar a quien necesita reunir dinero con una rifa, por eso no cobra nada. Si te fue útil, una donación ayuda a mantenerla en línea.</p>
           </div>
         </section>

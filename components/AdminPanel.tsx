@@ -4,14 +4,14 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { Raffle, Ticket, TicketStatus } from '@/lib/types';
 import { ALL_NUMBERS, TOTAL_NUMBERS } from '@/lib/types';
-import { formatDate, formatNumber, formatShortDate, money, whatsappLink } from '@/lib/format';
+import { formatDate, formatNumber, formatPhoneInput, formatPrizeInput, formatShortDate, groupThousands, money, prizeForSave, whatsappLink } from '@/lib/format';
 import SupportCard from '@/components/SupportCard';
 
 type Props = { raffle: Raffle; initialTickets: Ticket[]; token: string; nav?: React.ReactNode };
 
 const toEditForm = (r: Raffle) => ({
-  title: r.title, prize: r.prize, ticket_price: String(r.ticket_price), organizer_name: r.organizer_name,
-  organizer_phone: r.organizer_phone ?? '', draw_date: r.draw_date ?? '', draw_description: r.draw_description ?? '', description: r.description ?? ''
+  title: r.title, prize: formatPrizeInput(r.prize), ticket_price: groupThousands(String(r.ticket_price)), organizer_name: r.organizer_name,
+  organizer_phone: formatPhoneInput(r.organizer_phone ?? ''), draw_date: r.draw_date ?? '', draw_description: r.draw_description ?? '', description: r.description ?? ''
 });
 
 export default function AdminPanel({ raffle: initialRaffle, initialTickets, token, nav }: Props) {
@@ -83,7 +83,7 @@ export default function AdminPanel({ raffle: initialRaffle, initialTickets, toke
 
   const saveEdit = async (event: React.FormEvent) => {
     event.preventDefault();
-    const data = await api('', { method: 'PATCH', body: JSON.stringify({ ...edit, ticket_price: Number(edit.ticket_price) }) }, 'edit');
+    const data = await api('', { method: 'PATCH', body: JSON.stringify({ ...edit, prize: prizeForSave(edit.prize), ticket_price: Number(edit.ticket_price.replace(/\D/g, '')) }) }, 'edit');
     if (data?.raffle) { setRaffle(data.raffle); setEdit(toEditForm(data.raffle)); setNotice('Datos de la rifa actualizados.'); }
   };
 
@@ -91,7 +91,8 @@ export default function AdminPanel({ raffle: initialRaffle, initialTickets, toke
     try { await navigator.clipboard.writeText(publicUrl); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* copiar a mano */ }
   };
 
-  const updateEdit = (field: keyof typeof edit) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setEdit(prev => ({ ...prev, [field]: e.target.value }));
+  const updateEdit = (field: keyof typeof edit, format: (v: string) => string = v => v) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setEdit(prev => ({ ...prev, [field]: format(e.target.value) }));
   const shareText = `¡Participa en la rifa "${raffle.title}"! Escoge tu número aquí: ${publicUrl}`;
   const errorFor = (...keys: string[]) => error && keys.includes(error.key) ? <p className="error" role="alert">✕ {error.text}</p> : null;
   const generalError = error && !['manual', 'edit'].includes(error.key) ? <p className="error" role="alert">✕ {error.text}</p> : null;
@@ -194,10 +195,10 @@ export default function AdminPanel({ raffle: initialRaffle, initialTickets, toke
         <form onSubmit={saveEdit}>
           <div className="form-grid">
             <label className="field full">Nombre de la rifa<input value={edit.title} onChange={updateEdit('title')} required minLength={3} maxLength={80} /></label>
-            <label className="field">Premio<input value={edit.prize} onChange={updateEdit('prize')} required minLength={2} maxLength={120} /></label>
-            <label className="field">Precio por número<input type="number" inputMode="numeric" min={1} step={1} value={edit.ticket_price} onChange={updateEdit('ticket_price')} required /></label>
+            <label className="field">Premio<input value={edit.prize} onChange={updateEdit('prize', formatPrizeInput)} required minLength={2} maxLength={120} /></label>
+            <label className="field">Precio por número<input inputMode="numeric" value={edit.ticket_price} onChange={updateEdit('ticket_price', groupThousands)} required pattern="[1-9][0-9.]*" title="Escribe el precio en pesos" /></label>
             <label className="field">Tu nombre<input value={edit.organizer_name} onChange={updateEdit('organizer_name')} required minLength={2} maxLength={80} /></label>
-            <label className="field">Tu WhatsApp<input type="tel" value={edit.organizer_phone} onChange={updateEdit('organizer_phone')} minLength={7} maxLength={20} /></label>
+            <label className="field">Tu WhatsApp<input type="tel" value={edit.organizer_phone} onChange={updateEdit('organizer_phone', formatPhoneInput)} minLength={7} maxLength={20} /></label>
             <label className="field">Fecha del sorteo<input type="date" value={edit.draw_date} onChange={updateEdit('draw_date')} /></label>
             <label className="field">¿Con qué se juega?<input value={edit.draw_description} onChange={updateEdit('draw_description')} maxLength={120} /></label>
             <label className="field full">Descripción<textarea value={edit.description} onChange={updateEdit('description')} maxLength={500} /></label>

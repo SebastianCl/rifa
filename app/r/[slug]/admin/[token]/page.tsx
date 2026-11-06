@@ -26,7 +26,6 @@ export default async function AdminPage(props: Props) {
   const nav = (
     <nav>
       <Link href="/" className="brand"><span className="brand-mark" aria-hidden="true">🎟</span><span>Rifa · <b>Panel del organizador</b></span></Link>
-      <span className="status"><i /> Enlace privado</span>
     </nav>
   );
 
