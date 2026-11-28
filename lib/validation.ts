@@ -19,6 +19,11 @@ export function validatePhone(v: unknown, required = true): Validated<string | n
   return { ok: true, value: s };
 }
 
+export function validatePin(v: unknown): Validated<string> {
+  const s = str(v);
+  return /^\d{6}$/.test(s) ? { ok: true, value: s } : fail('El PIN debe tener exactamente 6 dígitos');
+}
+
 export function validateNumber(v: unknown): Validated<number> {
   const n = typeof v === 'string' ? Number(v) : v;
   if (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n > 99) return fail('El número debe estar entre 00 y 99');
@@ -77,7 +82,7 @@ export function validateRaffleInput(body: unknown): Validated<RaffleInput> {
   const title = validateText(b.title, 'El título', 3, 80); if (!title.ok) return title;
   const prize = validateText(b.prize, 'El premio', 2, 120); if (!prize.ok) return prize;
   const organizer = validateName(b.organizer_name, 'El nombre del organizador'); if (!organizer.ok) return organizer;
-  const phone = validatePhone(b.organizer_phone, false); if (!phone.ok) return phone;
+  const phone = validatePhone(b.organizer_phone); if (!phone.ok) return phone;
   const price = validatePrice(b.ticket_price); if (!price.ok) return price;
   const date = validateDate(b.draw_date); if (!date.ok) return date;
   const description = validateOptionalText(b.description, 'La descripción', 500); if (!description.ok) return description;
@@ -85,7 +90,7 @@ export function validateRaffleInput(body: unknown): Validated<RaffleInput> {
   return {
     ok: true,
     value: {
-      title: title.value, prize: prize.value, organizer_name: organizer.value, organizer_phone: phone.value,
+      title: title.value, prize: prize.value, organizer_name: organizer.value, organizer_phone: phone.value as string,
       ticket_price: price.value, draw_date: date.value, description: description.value, draw_description: drawDescription.value
     }
   };
@@ -99,7 +104,7 @@ export function validateRaffleUpdate(body: unknown): Validated<RaffleUpdate> {
   if ('title' in b) { const r = validateText(b.title, 'El título', 3, 80); if (!r.ok) return r; patch.title = r.value; }
   if ('prize' in b) { const r = validateText(b.prize, 'El premio', 2, 120); if (!r.ok) return r; patch.prize = r.value; }
   if ('organizer_name' in b) { const r = validateName(b.organizer_name, 'El nombre del organizador'); if (!r.ok) return r; patch.organizer_name = r.value; }
-  if ('organizer_phone' in b) { const r = validatePhone(b.organizer_phone, false); if (!r.ok) return r; patch.organizer_phone = r.value; }
+  if ('organizer_phone' in b) { const r = validatePhone(b.organizer_phone); if (!r.ok) return r; patch.organizer_phone = r.value as string; }
   if ('ticket_price' in b) { const r = validatePrice(b.ticket_price); if (!r.ok) return r; patch.ticket_price = r.value; }
   if ('draw_date' in b) { const r = validateDate(b.draw_date); if (!r.ok) return r; patch.draw_date = r.value; }
   if ('description' in b) { const r = validateOptionalText(b.description, 'La descripción', 500); if (!r.ok) return r; patch.description = r.value; }

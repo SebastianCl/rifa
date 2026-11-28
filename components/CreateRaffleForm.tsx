@@ -1,21 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { formatPhoneInput, formatPrizeInput, groupThousands, prizeForSave, whatsappLink } from '@/lib/format';
+import { useState } from 'react';
+import { formatPhoneInput, formatPrizeInput, groupThousands, prizeForSave } from '@/lib/format';
+import RaffleLinks from './RaffleLinks';
 
 type Created = { slug: string; adminToken: string };
 
-const initialForm = { title: '', prize: '', ticket_price: '', organizer_name: '', organizer_phone: '', draw_date: '', draw_description: '', description: '' };
+const initialForm = { title: '', prize: '', ticket_price: '', organizer_name: '', organizer_phone: '', recovery_pin: '', draw_date: '', draw_description: '', description: '' };
 
 export default function CreateRaffleForm() {
   const [form, setForm] = useState(initialForm);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [created, setCreated] = useState<Created | null>(null);
-  const [origin, setOrigin] = useState('');
-  const [copied, setCopied] = useState<'public' | 'admin' | null>(null);
-
-  useEffect(() => { setOrigin(window.location.origin); }, []);
 
   const update = (field: keyof typeof initialForm, format: (v: string) => string = v => v) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -40,41 +37,17 @@ export default function CreateRaffleForm() {
     }
   };
 
-  const copy = async (text: string, which: 'public' | 'admin') => {
-    try { await navigator.clipboard.writeText(text); setCopied(which); setTimeout(() => setCopied(null), 2000); } catch { /* el usuario puede copiar a mano */ }
-  };
-
   if (created) {
-    const publicUrl = `${origin}/r/${created.slug}`;
-    const adminUrl = `${publicUrl}/admin/${created.adminToken}`;
-    const shareText = `¡Participa en la rifa "${form.title}"! Escoge tu número aquí: ${publicUrl}`;
     return (
       <div className="card">
         <p className="eyebrow">¡Lista!</p>
         <h3>Tu rifa ya está creada</h3>
         <p>Comparte el enlace público con quienes quieras que participen. El enlace de administración es solo para ti.</p>
 
-        <div className="link-box">
-          <p className="label">Enlace público · para compartir</p>
-          <code>{publicUrl}</code>
-          <div className="row">
-            <button type="button" className="btn small" onClick={() => copy(publicUrl, 'public')}>{copied === 'public' ? '✓ Copiado' : 'Copiar enlace'}</button>
-            <a className="btn whatsapp small" href={whatsappLink(null, shareText)} target="_blank" rel="noopener noreferrer">Compartir por WhatsApp</a>
-            <a className="btn secondary small" href={publicUrl} target="_blank" rel="noopener noreferrer">Ver la rifa</a>
-          </div>
-        </div>
-
-        <div className="link-box admin">
-          <p className="label">Enlace de administración · solo para ti</p>
-          <code>{adminUrl}</code>
-          <div className="row">
-            <button type="button" className="btn small" onClick={() => copy(adminUrl, 'admin')}>{copied === 'admin' ? '✓ Copiado' : 'Copiar enlace'}</button>
-            <a className="btn secondary small" href={adminUrl}>Abrir panel</a>
-          </div>
-        </div>
+        <RaffleLinks slug={created.slug} adminToken={created.adminToken} title={form.title} />
 
         <div className="warning">
-          <strong>Guarda el enlace de administración ahora.</strong> Es la única forma de confirmar pagos y liberar números, y no se puede recuperar si lo pierdes. Envíatelo por WhatsApp o guárdalo en tus notas.
+          <strong>Guarda el enlace de administración ahora.</strong> Es la única forma de confirmar pagos y liberar números. Envíatelo por WhatsApp o guárdalo en tus notas. Si lo pierdes, puedes recuperarlo en <a href="/recuperar">Recuperar mis rifas</a> con tu celular y tu PIN.
         </div>
       </div>
     );
@@ -100,8 +73,12 @@ export default function CreateRaffleForm() {
           <input value={form.organizer_name} onChange={update('organizer_name')} placeholder="Quién organiza" autoComplete="name" required minLength={2} maxLength={80} />
         </label>
         <label className="field">Tu WhatsApp
-          <input type="tel" value={form.organizer_phone} onChange={update('organizer_phone', formatPhoneInput)} placeholder="300 000 0000" autoComplete="tel" minLength={7} maxLength={20} />
-          <span className="hint">Opcional. Los participantes podrán escribirte al separar su número.</span>
+          <input type="tel" value={form.organizer_phone} onChange={update('organizer_phone', formatPhoneInput)} placeholder="300 000 0000" autoComplete="tel" required minLength={7} maxLength={20} />
+          <span className="hint">Los participantes podrán escribirte al separar su número.</span>
+        </label>
+        <label className="field">PIN de recuperación
+          <input type="password" inputMode="numeric" value={form.recovery_pin} onChange={update('recovery_pin', v => v.replace(/\D/g, '').slice(0, 6))} placeholder="6 dígitos" autoComplete="new-password" required pattern="\d{6}" title="Escribe 6 dígitos" />
+          <span className="hint">Con tu WhatsApp y este PIN podrás recuperar tus enlaces. No lo compartas.</span>
         </label>
         <label className="field">Fecha del sorteo
           <input type="date" value={form.draw_date} onChange={update('draw_date')} />

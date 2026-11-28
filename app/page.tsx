@@ -27,6 +27,7 @@ export default function Home() {
       </div>
 
       <footer>
+        <small>¿Ya creaste una rifa? <Link href="/recuperar">Recupera tus enlaces</Link></small>
         <small>¿Te sirvió? <Link href="/apoyar">Apoya el proyecto</Link></small>
       </footer>
     </main>

@@ -44,15 +44,32 @@ export async function getAdminTickets(raffleId: string): Promise<Ticket[]> {
   return (data ?? []) as Ticket[];
 }
 
-export async function createRaffle(input: RaffleInput, adminTokenHash: string): Promise<Raffle> {
+type RecoveryPin = { salt: string; hash: string };
+
+export async function createRaffle(input: RaffleInput, adminTokenHash: string, pin: RecoveryPin): Promise<Raffle> {
   const base = slugify(input.title);
   for (let attempt = 0; attempt < 5; attempt++) {
     const slug = `${base}-${randomSuffix()}`;
-    const { data, error } = await getSupabase().from('raffles').insert({ ...input, slug, admin_token_hash: adminTokenHash }).select(RAFFLE_COLUMNS).single();
+    const { data, error } = await getSupabase().from('raffles').insert({ ...input, slug, admin_token_hash: adminTokenHash, recovery_pin_salt: pin.salt, recovery_pin_hash: pin.hash }).select(RAFFLE_COLUMNS).single();
     if (!error) return data as Raffle;
     if (error.code !== UNIQUE_VIOLATION) throw error;
   }
   throw new Error('No se pudo generar un enlace único para la rifa');
+}
+
+export type RecoveredRaffle = Pick<Raffle, 'slug' | 'title' | 'status' | 'created_at'>;
+
+/** Rifas de ese celular cuyo PIN coincide. El bloqueo por intentos fallidos vive en la función SQL. */
+export async function recoverRaffles(phone: string, pin: string): Promise<RecoveredRaffle[] | 'locked'> {
+  const { data, error } = await getSupabase().rpc('recover_raffles', { p_phone: phone, p_pin: pin });
+  if (error?.message === 'locked') return 'locked';
+  if (error) throw error;
+  return (data ?? []) as RecoveredRaffle[];
+}
+
+export async function rotateAdminToken(slug: string, adminTokenHash: string): Promise<void> {
+  const { error } = await getSupabase().from('raffles').update({ admin_token_hash: adminTokenHash }).eq('slug', slug);
+  if (error) throw error;
 }
 
 export async function updateRaffle(id: string, patch: RaffleUpdate): Promise<Raffle> {

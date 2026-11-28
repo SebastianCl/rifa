@@ -33,7 +33,7 @@ export type RaffleInput = {
   title: string;
   description: string | null;
   organizer_name: string;
-  organizer_phone: string | null;
+  organizer_phone: string;
   prize: string;
   ticket_price: number;
   draw_date: string | null;

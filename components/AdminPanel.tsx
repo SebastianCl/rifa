@@ -198,7 +198,7 @@ export default function AdminPanel({ raffle: initialRaffle, initialTickets, toke
             <label className="field">Premio<input value={edit.prize} onChange={updateEdit('prize', formatPrizeInput)} required minLength={2} maxLength={120} /></label>
             <label className="field">Precio por número<input inputMode="numeric" value={edit.ticket_price} onChange={updateEdit('ticket_price', groupThousands)} required pattern="[1-9][0-9.]*" title="Escribe el precio en pesos" /></label>
             <label className="field">Tu nombre<input value={edit.organizer_name} onChange={updateEdit('organizer_name')} required minLength={2} maxLength={80} /></label>
-            <label className="field">Tu WhatsApp<input type="tel" value={edit.organizer_phone} onChange={updateEdit('organizer_phone', formatPhoneInput)} minLength={7} maxLength={20} /></label>
+            <label className="field">Tu WhatsApp<input type="tel" value={edit.organizer_phone} onChange={updateEdit('organizer_phone', formatPhoneInput)} required minLength={7} maxLength={20} /></label>
             <label className="field">Fecha del sorteo<input type="date" value={edit.draw_date} onChange={updateEdit('draw_date')} /></label>
             <label className="field">¿Con qué se juega?<input value={edit.draw_description} onChange={updateEdit('draw_description')} maxLength={120} /></label>
             <label className="field full">Descripción<textarea value={edit.description} onChange={updateEdit('description')} maxLength={500} /></label>
