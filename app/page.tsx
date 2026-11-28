@@ -16,6 +16,7 @@ export default function Home() {
             <h1>Crea tu <span>rifa</span></h1>
             <p className="eyebrow">Organiza tu rifa en minutos</p>
             <p className="intro">Llena los datos, comparte el enlace por WhatsApp y deja que cada persona escoja su número. Tú confirmas los pagos desde tu panel.</p>
+            <p className="intro">¿Ya creaste una rifa? <Link className="btn ghost small" href="/recuperar">Recupera tus enlaces →</Link></p>
           </div>
         </section>
 
@@ -27,7 +28,6 @@ export default function Home() {
       </div>
 
       <footer>
-        <small>¿Ya creaste una rifa? <Link href="/recuperar">Recupera tus enlaces</Link></small>
         <small>¿Te sirvió? <Link href="/apoyar">Apoya el proyecto</Link></small>
       </footer>
     </main>
